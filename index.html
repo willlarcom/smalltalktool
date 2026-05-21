@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Small Talk Today</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: #FFFEF7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── Mondrian Strip ──────────────────────────────────── */
+    .mondrian {
+      width: 100%;
+      height: 72px;
+      display: flex;
+      gap: 1px;
+      background: #000000;
+      border-bottom: 1px solid #000000;
+      flex-shrink: 0;
+    }
+
+    .mc { position: relative; overflow: hidden; flex-shrink: 0; }
+    .mc-y  { background: #FFE770; flex: 3; }
+    .mc-w  { background: #FFFFFF; flex: 2; }
+    .mc-b  { background: #C2EEFF; flex: 5; }
+    .mc-c  { background: #FFFEF7; flex: 2; }
+    .mc-ys { background: #FFE770; flex: 1; }
+    .mc-bs { background: #C2EEFF; flex: 1.5; }
+
+    .flask-overlay {
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-185.45 -181.37 1298.15 1269.58'%3E%3Cpath d='M822.59%2C906.84H104.65c-39.48%2C0-74-20.93-92.34-55.85-18.41-34.93-16.04-75.22%2C6.32-107.77l253.31-368.83v-162.33c-43.76-1.63-78.89-37.71-78.89-81.88v-48.17C193.05%2C36.76%2C229.81%2C0%2C274.92%2C0h377.39c45.18%2C0%2C81.88%2C36.83%2C81.88%2C82.01v48.17c0%2C44.17-35.13%2C80.32-78.89%2C81.88v162.33l253.31%2C368.83c22.35%2C32.55%2C24.73%2C72.84%2C6.39%2C107.77-18.41%2C34.99-52.93%2C55.85-92.41%2C55.85ZM274.92%2C24.53c-31.6%2C0-57.35%2C25.75-57.35%2C57.42v48.17c0%2C31.66%2C25.75%2C57.42%2C57.35%2C57.42h9.31c6.73%2C0%2C12.23%2C5.5%2C12.23%2C12.3v178.37c0%2C2.52-.75%2C4.89-2.11%2C7L38.87%2C757.15c-17.06%2C24.87-18.89%2C55.72-4.82%2C82.42%2C14%2C26.77%2C40.43%2C42.74%2C70.6%2C42.74h717.94c30.17%2C0%2C56.6-15.97%2C70.67-42.74%2C14.07-26.7%2C12.23-57.55-4.89-82.42l-255.42-371.95c-1.43-2.04-2.18-4.48-2.18-6.93v-178.43c0-6.73%2C5.5-12.23%2C12.3-12.23h9.24c31.66%2C0%2C57.35-25.75%2C57.35-57.42v-48.17c0-31.66-25.69-57.42-57.35-57.42l-377.39-.07Z' fill='%2380dbff'/%3E%3C/svg%3E");
+      background-size: 60px 60px;
+      background-repeat: repeat;
+      opacity: 0.08;
+      pointer-events: none;
+    }
+
+    /* ─── Page Content ────────────────────────────────────── */
+    .content {
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .logo {
+      height: 56px;
+      width: auto;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #000000;
+      text-align: center;
+      letter-spacing: -0.2px;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      font-weight: 300;
+      color: #000000;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .date-label {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: #000000;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 16px;
+      margin-bottom: 40px;
+    }
+
+    /* ─── Category Sections ───────────────────────────────── */
+    .sections {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .cat-section {
+      width: 100%;
+    }
+
+    .cat-header {
+      margin-bottom: 12px;
+    }
+
+    .card-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .card-pair { grid-template-columns: 1fr; }
+      h1 { font-size: 1.8rem; }
+    }
+
+    /* ─── Pills ───────────────────────────────────────────── */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      width: fit-content;
+      color: #000000;
+    }
+
+    .pill-blue   { background: #EBF9FF; }
+    .pill-yellow { background: #FFF5C2; }
+
+    /* ─── Cards ───────────────────────────────────────────── */
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #000000;
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ─── Style Label (Your angle / For anyone) ───────────── */
+    .style-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #000000;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #000000;
+      width: fit-content;
+    }
+
+    .label-will    { border-bottom-color: #FFDD33; }
+    .label-general { border-bottom-color: #C2EEFF; }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #000000;
+      line-height: 1.4;
+    }
+
+    .card-starter {
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: #000000;
+      line-height: 1.65;
+      border-left: 3px solid #FFDD33;
+      padding: 10px 14px;
+      background: #FFFEF7;
+      font-style: italic;
+    }
+
+    .card-followup {
+      font-size: 0.78rem;
+      font-weight: 300;
+      color: #000000;
+      line-height: 1.5;
+    }
+
+    .card-followup b { font-weight: 600; }
+
+    .card-foot {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #000000;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ─── Buttons ─────────────────────────────────────────── */
+    button { font-family: 'Kanit', sans-serif; cursor: pointer; }
+
+    .btn-copy {
+      background: #FFFFFF;
+      border: 1px solid #000000;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: #000000;
+      transition: background 0.15s;
+    }
+
+    .btn-copy:hover  { background: #FFFEF7; }
+    .btn-copy.copied { background: #FFF5C2; }
+
+    .actions {
+      margin-top: 36px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-main {
+      background: #FFDD33;
+      border: 1px solid #000000;
+      border-radius: 999px;
+      padding: 10px 28px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #000000;
+      transition: opacity 0.15s;
+    }
+
+    .btn-main:hover { opacity: 0.82; }
+
+    .btn-ghost {
+      background: #FFFFFF;
+      border: 1px solid #000000;
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: #000000;
+      transition: background 0.15s;
+    }
+
+    .btn-ghost:hover { background: #FFFEF7; }
+
+    /* ─── Footer ──────────────────────────────────────────── */
+    footer {
+      width: 100%;
+      border-top: 1px solid #000000;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+    }
+
+    footer span {
+      font-size: 0.75rem;
+      font-weight: 300;
+      color: #000000;
+    }
+
+    footer img { height: 28px; }
+  </style>
+</head>
+<body>
+
+<!-- Mondrian header strip -->
+<div class="mondrian">
+  <div class="mc mc-y"></div>
+  <div class="mc mc-w"><div class="flask-overlay"></div></div>
+  <div class="mc mc-b"></div>
+  <div class="mc mc-ys"></div>
+  <div class="mc mc-c"></div>
+  <div class="mc mc-bs"></div>
+  <div class="mc mc-y"></div>
+  <div class="mc mc-w"></div>
+</div>
+
+<div class="content">
+  <img class="logo"
+    src="https://raw.githubusercontent.com/brainlabs-design/brand-assets/main/25-Brainlabs-Primary-Color-Logo%20(6).svg"
+    alt="brainlabs" />
+
+  <h1>Small Talk Today</h1>
+  <p class="subtitle">Two angles per topic — pick the one that fits the room</p>
+  <p class="date-label" id="date-label">Loading...</p>
+
+  <div class="sections" id="sections"></div>
+
+  <div class="actions">
+    <button class="btn-main" onclick="shuffle()">&#x21bb;&nbsp; Different topics</button>
+    <button class="btn-ghost" onclick="resetToDaily()">Today's picks</button>
+  </div>
+</div>
+
+<footer>
+  <span>Topics refresh daily</span>
+  <img src="https://raw.githubusercontent.com/brainlabs-design/brand-assets/main/25-Brainlabs-Secondary-Color-Logo%20(1).svg"
+    alt="brainlabs" />
+</footer>
+
+<script>
+  // ─── Category config ──────────────────────────────────────────────────────
+
+  const CATS = {
+    weather:    { label: 'Weather',          icon: '☁️',  pill: 'pill-blue'   },
+    holidays:   { label: 'Weekend & Travel', icon: '✈️',  pill: 'pill-yellow' },
+    movies:     { label: 'Movies',           icon: '🎬',  pill: 'pill-blue'   },
+    basketball: { label: 'Basketball',       icon: '🏀',  pill: 'pill-yellow' },
+  };
+
+  // ─── Topic Database ───────────────────────────────────────────────────────
+
+  function getSeason(m) {
+    if (m >= 2 && m <= 4) return 'spring';
+    if (m >= 5 && m <= 7) return 'summer';
+    if (m >= 8 && m <= 10) return 'fall';
+    return 'winter';
+  }
+
+  function getTopics() {
+    const now = new Date();
+    const month = now.getMonth();
+    const season = getSeason(month);
+    const isSkiSeason = month >= 9 || month <= 3; // Oct–Apr
+
+    // ══════════════════════════════════════════════════════
+    // WEATHER
+    // ══════════════════════════════════════════════════════
+
+    const willWeather = {
+      spring: [
+        { title: "Squeezing out the last ski days", starter: "Did you get any late-season skiing in before the resorts closed? I always feel like I leave at least one good day on the table.", followup: "Follow up: Opens skiing naturally — resort talk, conditions, spring snow quality." },
+        { title: "Spring weather finally", starter: "Did the weather figure itself out over there? We had 65 degrees one day and snow three days later — I feel like every year I forget that's possible.", followup: "Follow up: 'Did you get outside or did the week get away from you?' — relatable either way." },
+        { title: "First real outdoor weekend", starter: "Have you had that first weekend where you can actually sit outside yet? There's nothing like it after a long winter.", followup: "Follow up: 'What did you actually do with it?' — they'll have a great answer or guilty admission." },
+      ],
+      summer: [
+        { title: "The heat right now", starter: "How are you holding up? I feel like every summer I genuinely forget what humidity is until it shows up and reminds me.", followup: "Follow up: 'Are you a heat person or are you already counting down to fall?' — everyone has a take." },
+        { title: "Summer storms", starter: "We've been getting some wild afternoon storms — is that happening over there or is it just us? It feels like there's no in-between lately.", followup: "Follow up: Leads naturally into weekend plans — 'Does it mess up anything you had going?'" },
+        { title: "Summer humidity", starter: "Is the humidity actually brutal where you are right now? I feel like that's the real weather story this time of year, not the temperature.", followup: "Follow up: City-to-city banter works well here — easy if you don't know where they're based." },
+      ],
+      fall: [
+        { title: "Ski season starting to feel real", starter: "Are you already tracking early snow reports? I start checking way too early every year and then feel embarrassed about it.", followup: "Follow up: 'Are you a skier or more of a lodge-and-hot-chocolate person?' — works for either answer." },
+        { title: "Temperature drop hit", starter: "Did fall just arrive overnight for you or was it gradual? I feel like it goes from summer to jacket weather with no warning.", followup: "Follow up: 'Are you a fall person or do you just skip straight to winter mode?'" },
+        { title: "Fall weather", starter: "Fall is genuinely my favorite weather stretch of the year — is it a real season where you are or does it just skip to winter?", followup: "Follow up: Foliage, cooler temps, weekend activities — lots of directions from here." },
+      ],
+      winter: [
+        { title: "Powder day jealousy", starter: "Did you get any good snow this week? I saw some resort footage that made me very jealous — the good storms always seem to hit when I can't get out there.", followup: "Follow up: 'Are you close enough to mountains to just go, or does it take real planning for you?'" },
+        { title: "The cold this week", starter: "How cold is it getting over there? We had a week where stepping outside felt like a personal attack.", followup: "Follow up: 'Are you a deal-with-it person or full hibernation until March?' — relatable either way." },
+        { title: "Snow or no snow", starter: "Have you gotten any real snow yet, or is it just cold without any of the fun parts?", followup: "Follow up: Good for getting a read on where they're located and whether they ski." },
+      ],
+    };
+
+    const generalWeather = {
+      spring: [
+        { title: "Spring weather check", starter: "Has spring actually arrived where you are or is the weather still all over the place? I feel like it takes forever to commit.", followup: "Follow up: 'Is there a single warm day that finally made it feel real?' — easy seasonal chat." },
+        { title: "First warm stretch", starter: "Are you getting proper spring weather yet? I feel like the first real warm week changes everything about how people are showing up to things.", followup: "Follow up: Leads to weekend plans, getting outside, general mood — lots of threads." },
+        { title: "Weather mood", starter: "Is the weather cooperating at all over there? I feel like spring always takes longer than it should to get going.", followup: "Follow up: Light commiseration — keeps it easy and warm." },
+      ],
+      summer: [
+        { title: "Summer heat check", starter: "How are you dealing with the summer weather? I feel like every year I forget what heat actually feels like until it arrives.", followup: "Follow up: 'Are you a summer person?' — two strong camps, no middle ground." },
+        { title: "Summer weather comparison", starter: "Is it as hot where you are as it is here? I feel like the weather app has been misleading me all week.", followup: "Follow up: City comparison is easy light banter — keeps things moving." },
+        { title: "Summer storms", starter: "Have the afternoon storms been hitting you? We've been getting some wild ones — it's practically a daily thing now.", followup: "Follow up: Leads into weekend plans and what got cancelled or not." },
+      ],
+      fall: [
+        { title: "Fall weather check", starter: "Is fall actually fall where you are or did it skip straight to cold? I feel like there are two very different fall experiences depending on where you live.", followup: "Follow up: Foliage, cooler temps — easy seasonal conversation." },
+        { title: "Temperature drop", starter: "How's the weather treating you this week? I always forget how fast fall moves once it actually gets going.", followup: "Follow up: 'Are you a fall person?' — people love talking about their favorite season." },
+        { title: "Jacket weather", starter: "Did the temperature finally drop over there? I feel like it happened overnight here — one day summer, next day full coat.", followup: "Follow up: Wardrobe changes, heating costs — relatable universal topic." },
+      ],
+      winter: [
+        { title: "Winter weather check", starter: "How cold is it getting over there right now? Some of these forecasts have been something else this year.", followup: "Follow up: 'Are you a deal-with-it person or do you hibernate until spring?' — strong opinions either way." },
+        { title: "Snow situation", starter: "Have you gotten any real snow this year or just the cold without any of the upside?", followup: "Follow up: Good casual geography question — helps you learn where they're based." },
+        { title: "Getting through winter", starter: "How are you getting through this stretch? I feel like this is genuinely the hardest part of the year.", followup: "Follow up: What they do to stay positive — hobbies, trips, routines — fun conversation." },
+      ],
+    };
+
+    // ══════════════════════════════════════════════════════
+    // WEEKEND & TRAVEL
+    // ══════════════════════════════════════════════════════
+
+    const skiTopics = [
+      { title: "Ski season planning", starter: "Are you planning any ski trips this season? I feel like if you don't lock something in early, the good weekends just disappear.", followup: "Follow up: Where they ski, how often, who they go with — lots of good threads." },
+      { title: "Snow reports this week", starter: "Have you been checking snow reports at all? I start tracking way too early and then get irrationally invested in the forecast.", followup: "Follow up: 'Do you have a go-to resort or do you mix it up?' — resort loyalty is a real thing." },
+      { title: "Holiday ski trip", starter: "Are you doing any skiing over the break? I feel like skiing over Christmas is either perfect or a complete zoo depending on where you go.", followup: "Follow up: Mountain choice, travel logistics, who they go with — easy to keep going." },
+      { title: "Peak ski season", starter: "Have you gotten out on the mountain yet this season? January always feels like the real heart of ski season to me.", followup: "Follow up: Conditions, fresh snow, favorite runs — skiers love talking about this." },
+      { title: "February ski weekend", starter: "Are you planning any ski weekends before the season winds down? February is usually when the snow is actually at its best.", followup: "Follow up: 'Do you go with a regular crew or is it different every time?'" },
+      { title: "Spring skiing", starter: "Are you trying to squeeze in any spring skiing before the resorts close? I think it's genuinely the most underrated time to go.", followup: "Follow up: Spring skiing opinions are strong — warm weather, slushy snow, people either love it or hate it." },
+    ];
+
+    const willHolidays = [
+      { title: "Weekend plans", starter: "Do you have anything good lined up this weekend? I feel like by Thursday I'm always realizing I have no plan.", followup: "Follow up: Whatever they say opens the door — travel, family, sports, relaxing." },
+      { title: "Travel coming up?", starter: "Are you doing any travel in the next month or so? I always find this time of year is either completely quiet or everyone suddenly has somewhere to be.", followup: "Follow up: 'Is it for leisure, work, or the kind where you can't tell the difference anymore?'" },
+      { title: "Last trip you took", starter: "Can I ask — where was the last place you actually got to travel? I'm always looking for recommendations.", followup: "Follow up: 'Would you go back, or was it a one-time thing?' — people love this question." },
+      { title: "Summer plans", starter: "Are summer plans starting to come together for you? I feel like if you wait too long, all the good dates are gone.", followup: "Follow up: 'Are you a plan-it-in-advance person or more of a figure-it-out-as-you-go traveler?'" },
+      { title: "Memorial Day weekend", starter: "Do you have anything planned for the long weekend? It always feels like the unofficial start of summer whether you're ready or not.", followup: "Follow up: Leads naturally into summer travel discussion." },
+      { title: "Fourth of July", starter: "Fourth of July sneaks up on me every year — do you have a go-to tradition or is it different each time?", followup: "Follow up: Fireworks, hosting, travel — lots of directions." },
+      { title: "Thanksgiving travel", starter: "Are you doing the Thanksgiving travel thing this year or staying put? I feel like the airports are never actually worth it.", followup: "Follow up: Hosting vs. traveling is always a good debate." },
+      { title: "Holiday plans", starter: "Is the holiday season feeling like it crept up on you or are you one of those people who actually has a plan?", followup: "Follow up: Travel logistics, hosting, time off — wherever they want to take it." },
+      { title: "New Year's plans", starter: "Do you do anything for New Year's or is it firmly in the 'overrated, just go to sleep' camp for you?", followup: "Follow up: Almost everyone has a strong take — easy conversation." },
+      { title: "Labor Day weekend", starter: "Labor Day is basically the last real weekend before fall takes over — are you doing anything to close out the summer properly?", followup: "Follow up: Good late summer topic." },
+      ...(isSkiSeason ? skiTopics : []),
+    ];
+
+    const generalHolidays = [
+      { title: "Weekend plans", starter: "Do you have anything good going on this weekend? I'm still in the figuring-it-out phase myself.", followup: "Follow up: Whatever they say opens the door — keeps it warm and casual." },
+      { title: "Any travel coming up?", starter: "Are you traveling anywhere anytime soon? I always find this time of year is either super quiet or everyone suddenly has somewhere to be.", followup: "Follow up: 'Is it work, fun, or one of those trips that's technically both?'" },
+      { title: "Last trip recommendation", starter: "What was the last trip you actually took? I'm always on the lookout for recommendations.", followup: "Follow up: 'Would you go back or was it a one-time thing?' — people love this question." },
+      { title: "Summer plans", starter: "Are summer plans coming together for you? I always wait too long to book anything and then regret it.", followup: "Follow up: 'Are you a plan-ahead person or more of a spontaneous traveler?'" },
+      { title: "Long weekend", starter: "Do you have anything planned for the long weekend? It always feels like these sneak up on people.", followup: "Follow up: Whatever they say opens lots of easy threads." },
+      { title: "Thanksgiving", starter: "Thanksgiving plans — are you traveling or staying put this year? I feel like the airports are never worth it but people keep trying.", followup: "Follow up: Hosting vs. traveling debate is always an easy conversation." },
+      { title: "Holiday season", starter: "How on top of the holiday season are you? I feel like there are two kinds of people and a very clear divide.", followup: "Follow up: Planning, travel, family logistics — wherever they want to take it." },
+      { title: "New Year's", starter: "Do you do anything for New Year's or is it in the 'overrated, I'd rather be asleep' camp?", followup: "Follow up: Strong opinions either way — easy conversation." },
+      { title: "Dream trip", starter: "Is there a trip on your list that you keep meaning to take but just haven't gotten around to yet?", followup: "Follow up: Dream travel talk is always a good conversation — keeps it aspirational and fun." },
+      { title: "Best trip recently", starter: "Have you been anywhere interesting lately that you'd actually recommend? I'm always building a list.", followup: "Follow up: 'What made it worth it?' — good open-ended follow-on." },
+    ];
+
+    // ══════════════════════════════════════════════════════
+    // MOVIES
+    // ══════════════════════════════════════════════════════
+
+    const willMovies = [
+      { title: "Last movie in theaters", starter: "What was the last thing you actually went to a movie theater for? I feel like the bar has gone up — I need a real reason to leave the couch.", followup: "Follow up: 'Was it worth the trip or could you have waited for streaming?' — always a good take." },
+      { title: "Something worth watching", starter: "Are you watching anything right now that's actually worth the time? I've been burned too many times by recommendations that go nowhere.", followup: "Follow up: 'Is it worth starting from the beginning or can I jump in?' — genuinely useful answer." },
+      { title: "Streaming vs. theater", starter: "Do you still go to movie theaters regularly or is streaming basically it for you? I go maybe once a month if something really earns it.", followup: "Follow up: 'What was the last thing that actually earned the theater trip?'" },
+      { title: "A movie you keep putting off", starter: "Is there a movie you know you should watch but just haven't gotten around to? I have an embarrassingly long list I've been 'meaning to see' for years.", followup: "Follow up: They'll either have a great specific answer or relate to the guilt — either works." },
+      { title: "The rewatch", starter: "Are you a rewatcher? I've been going back to stuff I already know instead of starting something new — I'm not sure what that says about me.", followup: "Follow up: What people rewatch tells you a lot about them. Great conversation." },
+      { title: "Best movie this year", starter: "What's been your favorite movie this year so far? I feel like there's always one that catches everyone off guard.", followup: "Follow up: 'Was it in theaters or did you find it on streaming?'" },
+      { title: "Big movie right now", starter: "Are you someone who goes to the big blockbusters when they're out or do you wait for streaming? There's always something massive right now.", followup: "Follow up: Opens up what kind of films they actually like — franchise, indie, genre." },
+      { title: "Streaming fatigue", starter: "Does anyone else feel like there's somehow too much to watch and nothing to watch at the same time? I spent 20 minutes deciding last night and then just went to sleep.", followup: "Follow up: Everyone relates to this — easy, light commiseration." },
+      { title: "Awards season", starter: "Are you paying attention to awards season at all? I always tell myself I'll watch the contenders and then end up seeing maybe one of them.", followup: "Follow up: Leads into what they actually watch vs. what feels like homework." },
+      { title: "Sequel or franchise fatigue", starter: "Are you still into franchise movies or has the sequel fatigue fully set in? I feel like I'm somewhere in the middle — it depends entirely on the property.", followup: "Follow up: 'Is there a franchise you're actually still loyal to?' — good for finding common ground." },
+    ];
+
+    const generalEntertainment = [
+      { title: "What are you watching?", starter: "What are you actually watching right now? I'm always looking for the next thing to put on.", followup: "Follow up: 'Is it worth starting from scratch or can I jump in?' — genuinely useful question." },
+      { title: "Streaming recommendation", starter: "Is there anything on streaming you'd actually recommend right now? I feel like I scroll for 20 minutes and give up most nights.", followup: "Follow up: Relatable problem — easy commiseration even if they have no good answer." },
+      { title: "Weekend watch", starter: "Did you watch anything good over the weekend? I always have good intentions and then put on something I've already seen.", followup: "Follow up: Rewatchers vs. always-new-content people is a fun little debate." },
+      { title: "Movies vs. TV", starter: "Are you more of a movies person or a TV shows person? I feel like I've shifted over the years.", followup: "Follow up: Good way to learn what kind of content they actually like." },
+      { title: "Show everyone's talking about", starter: "Have you been keeping up with whatever everyone's watching right now? I always feel like I'm a season behind on everything.", followup: "Follow up: 'Is it worth watching or is it mostly hype?' — honest takes are always refreshing." },
+      { title: "Last thing you actually finished", starter: "What was the last thing you watched all the way through? I feel like finishing something is an achievement — I have too many half-watched shows.", followup: "Follow up: Completion rate on shows is a real conversation — everyone has one they abandoned." },
+      { title: "Podcast person?", starter: "Are you a podcast person at all? I feel like the commute is the only time I actually listen — otherwise it just doesn't happen.", followup: "Follow up: Wide open topic — they can take it anywhere." },
+      { title: "Something everyone's been telling you to watch", starter: "Is there a show or movie everyone keeps telling you to watch that you just haven't gotten to yet?", followup: "Follow up: The 'I know, I know' answer is always a good laugh — very relatable." },
+      { title: "Background TV", starter: "What's your go-to when you just want something on in the background? I feel like that choice says a lot about a person.", followup: "Follow up: Comfort shows, news, sports — whatever they say is revealing." },
+      { title: "Something that surprised you", starter: "Have you watched anything recently that was way better than you expected going in? I love when something catches you off guard.", followup: "Follow up: Good positive energy — moves the conversation somewhere enthusiastic." },
+    ];
+
+    // ══════════════════════════════════════════════════════
+    // BASKETBALL
+    // ══════════════════════════════════════════════════════
+
+    const willBasketball = {
+      0: [ // January
+        { title: "NBA midseason check-in", starter: "NBA midseason is here — how's your team looking? I feel like January is when you really know who's for real and who's been pretending.", followup: "Follow up: 'Who's exceeded expectations for you so far?'" },
+        { title: "MVP race", starter: "The NBA MVP race is wide open right now — are you following it? There's basically a new frontrunner every two weeks.", followup: "Follow up: 'Who do you actually have right now?' — everyone has an opinion." },
+        { title: "Trade deadline coming", starter: "Trade deadline is getting close — are you tracking any of the rumors? I always get way more into it than I expect.", followup: "Follow up: 'Is your team a buyer or a seller this year?'" },
+      ],
+      1: [ // February
+        { title: "NBA All-Star weekend", starter: "NBA All-Star weekend — are you watching any of it? The actual game is always terrible but I can't stop watching the events anyway.", followup: "Follow up: 'Is the dunk contest still worth it or has it peaked?' — always a debate." },
+        { title: "Trade deadline reaction", starter: "The trade deadline always produces at least one move I didn't see coming — did anything surprise you?", followup: "Follow up: 'Did your team do what you needed or is it frustrating?'" },
+        { title: "Second half outlook", starter: "Second half of the NBA season starts after All-Star break — is your team set up well or are you adjusting expectations already?", followup: "Follow up: 'Who do you actually see winning the title from here?'" },
+      ],
+      2: [ // March
+        { title: "March Madness bracket", starter: "Did you fill out a bracket this year? Mine gets destroyed in the first round every single time but I feel obligated.", followup: "Follow up: 'Do you actually follow college basketball or is it purely bracket territory?'" },
+        { title: "Bracket damage report", starter: "How's your bracket holding up? I have a theory that the enjoyment is directly inverse to how accurate your picks are.", followup: "Follow up: Great all month — everyone can relate to the carnage." },
+        { title: "NBA play-in race", starter: "NBA play-in picture is getting wild — are you watching the standings? The drama is genuinely good.", followup: "Follow up: 'Who are you watching that's making a late push?'" },
+      ],
+      3: [ // April
+        { title: "NBA Playoffs are here", starter: "NBA Playoffs just started — are you locked in? First round always has at least one series that goes seven games and takes over.", followup: "Follow up: 'Who do you have winning it all from here?'" },
+        { title: "First round upsets", starter: "Who are you taking in the first round? I feel like there's always at least one top seed that goes home embarrassingly early.", followup: "Follow up: 'Is there a team you're rooting for or just rooting against?'" },
+        { title: "Final Four", starter: "Final Four is set — are you watching? College basketball is genuinely at its best at this point in the year.", followup: "Follow up: 'Is your bracket still alive or has it been a teaching moment?'" },
+      ],
+      4: [ // May
+        { title: "Conference semis", starter: "NBA conference semis are where it really heats up — are you following any of the series?", followup: "Follow up: 'Is there a specific series you can't stop watching?'" },
+        { title: "Playoff basketball right now", starter: "Playoff basketball is genuinely the best sports on TV right now — are you watching? I feel like even casual fans get pulled in at this point.", followup: "Follow up: 'Who do you have going to the Finals?'" },
+        { title: "Finals prediction", starter: "We're close enough that Finals predictions actually mean something now — who do you have?", followup: "Follow up: 'Same as your preseason pick or has it completely changed?'" },
+      ],
+      5: [ // June
+        { title: "NBA Finals", starter: "NBA Finals — are you watching? I feel like it's genuinely impossible to avoid at this point.", followup: "Follow up: 'Who are you pulling for?' — or 'Is there someone you just want to see lose?'" },
+        { title: "Finals storyline", starter: "The Finals always seem to produce at least one moment you'll be talking about for years — what do you think it's going to be this one?", followup: "Follow up: Good if they follow the NBA closely — surfaces their knowledge and passion." },
+        { title: "Championship prediction", starter: "Who do you have taking it? I always find out at this point how wrong all my preseason predictions actually were.", followup: "Follow up: Self-deprecating angle lands well here." },
+      ],
+      6: [ // July
+        { title: "NBA free agency", starter: "NBA free agency just hit — did any of the moves surprise you? There's always one signing that nobody saw coming.", followup: "Follow up: 'Did your team do what it needed or is it another summer of waiting?'" },
+        { title: "Offseason trade rumors", starter: "The NBA offseason is honestly wilder than most regular seasons — are you following any of the rumors? I check more in July than I do during games.", followup: "Follow up: 'Who are the teams you're watching most carefully right now?'" },
+        { title: "Summer League", starter: "Summer League just started — are you watching any of it? It's the best way to see who's going to matter next year before anyone else knows.", followup: "Follow up: 'Any rookies you're keeping an eye on?'" },
+      ],
+      7: [ // August
+        { title: "Offseason evaluation", starter: "NBA offseason is still producing moves — is your team set up the way you wanted or is there still something missing?", followup: "Follow up: 'What's the one move you'd make if you were running the front office?'" },
+        { title: "Early season predictions", starter: "Training camp is getting close — who do you think surprises everyone this year? There's always at least one team nobody saw coming.", followup: "Follow up: 'Who are you already writing off that you'll regret by November?'" },
+        { title: "Offseason excitement", starter: "I'm already thinking too much about next NBA season — is that just me or are you there too? The moves this summer have me more interested than usual.", followup: "Follow up: Leads into team rosters, outlook, expectations." },
+      ],
+      8: [ // September
+        { title: "Training camp opens", starter: "NBA training camp is underway — are you excited about what your team looks like going in? I always feel more optimistic in September than the season justifies.", followup: "Follow up: 'What's your realistic expectation vs. your actual expectation?'" },
+        { title: "Season preview", starter: "NBA season is almost here — who do you think wins it all this year? I want to lock in my prediction before I can be influenced by anyone.", followup: "Follow up: 'Same answer as June or has the offseason changed things?'" },
+        { title: "Sleeper teams", starter: "Who's your sleeper team this NBA season? I always have one pick I'm embarrassed about but weirdly confident in.", followup: "Follow up: Good way to get into actual basketball knowledge and discussion." },
+      ],
+      9: [ // October
+        { title: "NBA Opening Night", starter: "NBA is finally back — are you watching? Opening week always has at least one game that sets the narrative for the whole year.", followup: "Follow up: 'Is your team looking like what you expected or is it already a different story?'" },
+        { title: "Early impressions", starter: "A few games in — is anything surprising you already? I feel like October always produces at least one 'wait, is this team actually good?' moment.", followup: "Follow up: 'Who's your early MVP take before the herd catches on?'" },
+        { title: "New season optimism", starter: "How are you feeling about your team to start the year? I have exactly the same level of optimism in October regardless of what actually happened last season.", followup: "Follow up: Self-aware sports fan banter — everyone relates." },
+      ],
+      10: [ // November
+        { title: "Standings check", starter: "NBA is a month in — any teams surprising you more than you expected? There's always at least one that looks completely different from last year.", followup: "Follow up: 'And one that's been a disaster nobody wants to talk about?'" },
+        { title: "Early MVP conversation", starter: "Early MVP race is taking shape — who are you watching? I feel like by November you can usually tell who's actually having a special year.", followup: "Follow up: 'Who do you think falls off that's getting too much attention right now?'" },
+        { title: "Team check-in", starter: "How's your team looking a month in? I feel like the first 15 games tell you more than any preseason analysis ever could.", followup: "Follow up: 'Are you where you thought you'd be or is it time to adjust expectations?'" },
+      ],
+      11: [ // December
+        { title: "NBA Christmas games", starter: "NBA Christmas games — are you locked in for any of them? They always manage to deliver at least one great matchup.", followup: "Follow up: 'Which one are you most looking forward to?'" },
+        { title: "Halfway point", starter: "We're basically halfway through the NBA season — does your team look like a real contender or is it time to start managing expectations?", followup: "Follow up: 'Any bold second-half predictions?'" },
+        { title: "Year in basketball", starter: "What was your favorite NBA moment this year? I feel like every season produces at least one thing you couldn't have scripted.", followup: "Follow up: Great end-of-year take — works for any level of basketball fan." },
+      ],
+    };
+
+    const generalSports = {
+      0: [
+        { title: "NFL playoff drama", starter: "Are you following the NFL playoffs at all? I feel like the whole country watches regardless of whether they have a rooting interest.", followup: "Follow up: 'Do you have a team in it or are you just watching for the chaos?'" },
+        { title: "Super Bowl coming up", starter: "Super Bowl is getting close — are you doing anything for it? I feel like even non-sports people end up watching.", followup: "Follow up: Commercials, halftime, the party — lots of entry points for anyone." },
+        { title: "Winter sports check", starter: "Are you following any sports right now? There's a lot going on — playoffs, basketball heating up.", followup: "Follow up: Open enough to let them take it wherever their interest is." },
+      ],
+      1: [
+        { title: "Super Bowl week", starter: "Super Bowl week — are you watching? It's genuinely one of those events where the game is almost secondary to everything around it.", followup: "Follow up: Squares pool, party, commercials — good entry points for anyone." },
+        { title: "Super Bowl squares", starter: "Did you do a Super Bowl square or any kind of pool? I feel like that's the thing that makes everyone suddenly care about every drive.", followup: "Follow up: Good for shared office or social experience conversation." },
+        { title: "Spring sports starting", starter: "Baseball spring training just started — are you a baseball person at all or is it too slow for you?", followup: "Follow up: The 'baseball is boring' debate is always a fun honest conversation." },
+      ],
+      2: [
+        { title: "March Madness", starter: "Did you fill out a bracket? I feel like it's the most universally participated sporting event of the year — everyone does it.", followup: "Follow up: 'Do you follow college basketball or is it purely bracket territory?'" },
+        { title: "Bracket check-in", starter: "How's your bracket? I think mine set a personal record for fastest destruction.", followup: "Follow up: Universal March topic — everyone can relate to the carnage." },
+        { title: "College basketball moment", starter: "Do you follow college basketball at all? I feel like March is the one time even people who don't care get pulled in.", followup: "Follow up: 'Is there a team you're rooting for or mostly just against someone?'" },
+      ],
+      3: [
+        { title: "Baseball opening day", starter: "Baseball season just started — are you a fan at all? There's something about opening day that just feels hopeful regardless of your team.", followup: "Follow up: Local team talk, the 'is baseball too slow' debate — both are good." },
+        { title: "Masters week", starter: "Did you catch any of the Masters? I always end up more into golf that one week than any other time of year.", followup: "Follow up: 'Is it the golf or is it just Augusta that makes it watchable?' — honest takes." },
+        { title: "Spring sports check", starter: "Are you following any sports right now? Baseball just started, playoffs are going — there's a lot on.", followup: "Follow up: Let them lead with what they actually care about." },
+      ],
+      4: [
+        { title: "Playoff sports season", starter: "Playoff sports are in full swing right now — basketball, hockey — are you following either?", followup: "Follow up: 'Which sport are you more into this time of year?'" },
+        { title: "Kentucky Derby", starter: "Kentucky Derby is coming up — do you have a horse? I feel like everyone picks one even if they have absolutely no idea what they're doing.", followup: "Follow up: Party, hat tradition, picks — light and fun." },
+        { title: "Sports check-in", starter: "Is there anything in sports right now that has your attention? There's a lot going on.", followup: "Follow up: Open-ended — lets them take it wherever their interest actually is." },
+      ],
+      5: [
+        { title: "Sports this month", starter: "June is a great sports month — Finals, golf, baseball in full swing. What are you actually watching?", followup: "Follow up: Good way to find out what they actually care about without assuming." },
+        { title: "NBA Finals", starter: "NBA Finals are on — are you watching? Hard to avoid at this point even if you're not a huge basketball person.", followup: "Follow up: 'Who do you have taking it?'" },
+        { title: "Summer sports start", starter: "Summer sports are in full swing — is there anything you're locked into right now?", followup: "Follow up: Open-ended — lets them lead with whatever they follow." },
+      ],
+      6: [
+        { title: "Summer sports check", starter: "Are you following any summer sports? Baseball's in full swing, NBA free agency just hit — there's actually a lot going on.", followup: "Follow up: 'Is summer a slower sports season for you or do you keep up?'" },
+        { title: "Wimbledon", starter: "Wimbledon is on — are you a tennis person? I only really pay attention during the slams but it pulls me in every time.", followup: "Follow up: 'Do you have a player you actually root for?'" },
+        { title: "MLB All-Star", starter: "Home Run Derby is honestly one of the better summer sports events — did you catch any of it? The crowd energy is great.", followup: "Follow up: 'Is it better than the actual All-Star game?' — always a good debate." },
+      ],
+      7: [
+        { title: "NFL preseason", starter: "NFL preseason just started — does that get you excited for fall or is preseason just noise to you?", followup: "Follow up: 'Any early bold predictions for the season?'" },
+        { title: "Summer sports stretch", starter: "Are you a baseball person? The stretch run is when it actually gets interesting.", followup: "Follow up: 'Any teams making a run that you're watching?'" },
+        { title: "Summer sports wrap-up", starter: "Summer sports season is winding down — was there anything that surprised you this year?", followup: "Follow up: Good reflective summer question — works for any sports fan." },
+      ],
+      8: [
+        { title: "NFL is back", starter: "Football is back — are you a big NFL person? Opening week always has at least one game that sets the whole narrative.", followup: "Follow up: 'Do you have a team or do you watch more broadly?'" },
+        { title: "College football", starter: "College football is underway — are you into it at all? I feel like you're either really into it or you have no idea what's happening.", followup: "Follow up: Alumni loyalty, conference rivalry — lots of conversation either way." },
+        { title: "Football season impact", starter: "Football season starting always feels like a reset button — does it change your fall at all?", followup: "Follow up: 'Does it affect your Sundays or are you more of a highlights person?'" },
+      ],
+      9: [
+        { title: "Baseball playoffs", starter: "Baseball playoffs — are you following it? I feel like the postseason always converts at least a few people who didn't care during the regular season.", followup: "Follow up: 'Is there a team you're rooting for or just a team you want to lose?'" },
+        { title: "NFL in full swing", starter: "NFL is in full swing — how's your team looking? I feel like October is when you really know what you actually have.", followup: "Follow up: 'Is your team where you thought they'd be by now?'" },
+        { title: "Sports overload", starter: "It's a big sports month — baseball playoffs, football, basketball starting. What are you actually watching?", followup: "Follow up: Good way to find out their actual sports personality." },
+      ],
+      10: [
+        { title: "NFL playoff picture", starter: "NFL is getting into the real stretch — are you following the playoff picture? I feel like the standings never look like what you expect by this point.", followup: "Follow up: 'Any bold predictions for who actually makes it?'" },
+        { title: "Early NBA check-in", starter: "NBA is a month in — are you watching at all? Early season always throws up at least one big surprise.", followup: "Follow up: 'Any teams standing out to you?'" },
+        { title: "College football crunch", starter: "College football is getting serious — are you into it at all? Conference standings are getting real.", followup: "Follow up: 'Is there a team you actually care about or is it mostly entertainment?'" },
+      ],
+      11: [
+        { title: "NFL predictions", starter: "NFL playoff picture is basically set — any bold takes on who wins it all? I want to get mine locked in before the bandwagon forms.", followup: "Follow up: Great December conversation — everyone has a Super Bowl prediction." },
+        { title: "NBA Christmas games", starter: "NBA Christmas games are always a highlight — are you watching any of them?", followup: "Follow up: 'Which matchup are you most looking forward to?'" },
+        { title: "Year in sports", starter: "Best sports moment of the year — what do you have? I feel like every year produces at least one thing you couldn't have scripted.", followup: "Follow up: Good reflective end-of-year question — works for any sports fan." },
+      ],
+    };
+
+    return {
+      weather:    { will: willWeather[season],           general: generalWeather[season] },
+      holidays:   { will: willHolidays,                  general: generalHolidays },
+      movies:     { will: willMovies,                    general: generalEntertainment },
+      basketball: { will: willBasketball[month] || willBasketball[4], general: generalSports[month] || generalSports[4] },
+    };
+  }
+
+  // ─── Seeded random ────────────────────────────────────────────────────────
+
+  function dateInt() {
+    const d = new Date();
+    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  }
+
+  function seededRand(seed) {
+    const x = Math.sin(seed + 1) * 10000;
+    return x - Math.floor(x);
+  }
+
+  function pickItem(arr, seed, offset) {
+    const idx = Math.floor(seededRand(seed * 31 + offset) * arr.length);
+    return arr[Math.abs(idx) % arr.length];
+  }
+
+  function getDailyTopics(extraOffset = 0) {
+    const topics = getTopics();
+    const seed = dateInt() + extraOffset;
+    const cats = ['weather', 'holidays', 'movies', 'basketball'];
+
+    return cats.map((cat, i) => ({
+      category: cat,
+      will:    pickItem(topics[cat].will,    seed, i * 10),
+      general: pickItem(topics[cat].general, seed, i * 10 + 5),
+    }));
+  }
+
+  // ─── Render ───────────────────────────────────────────────────────────────
+
+  let lastTopics = new Array(8);
+  let currentOffset = 0;
+
+  function renderCard(topic, type, idx) {
+    const isWill = type === 'will';
+    return `
+      <div class="card">
+        <div class="style-label ${isWill ? 'label-will' : 'label-general'}">
+          ${isWill ? 'Your angle' : 'For anyone'}
+        </div>
+        <div class="card-title">${topic.title}</div>
+        <div class="card-starter">${topic.starter}</div>
+        <div class="card-followup"><b>Keep it going:</b> ${topic.followup}</div>
+        <div class="card-foot">
+          <button class="btn-copy" onclick="copyStarter(this, ${idx})">Copy starter</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSections(data) {
+    const container = document.getElementById('sections');
+    container.innerHTML = '';
+    lastTopics = new Array(8);
+
+    data.forEach((row, catIdx) => {
+      const cat = CATS[row.category];
+      const willIdx    = catIdx * 2;
+      const generalIdx = catIdx * 2 + 1;
+      lastTopics[willIdx]    = row.will;
+      lastTopics[generalIdx] = row.general;
+
+      const section = document.createElement('div');
+      section.className = 'cat-section';
+      section.innerHTML = `
+        <div class="cat-header">
+          <div class="pill ${cat.pill}"><span>${cat.icon}</span>${cat.label}</div>
+        </div>
+        <div class="card-pair">
+          ${renderCard(row.will,    'will',    willIdx)}
+          ${renderCard(row.general, 'general', generalIdx)}
+        </div>
+      `;
+      container.appendChild(section);
+    });
+  }
+
+  function shuffle() {
+    currentOffset += 1000;
+    renderSections(getDailyTopics(currentOffset));
+  }
+
+  function resetToDaily() {
+    currentOffset = 0;
+    renderSections(getDailyTopics(0));
+  }
+
+  function copyStarter(btn, idx) {
+    const text = lastTopics[idx]?.starter || '';
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy starter';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  // ─── Init ─────────────────────────────────────────────────────────────────
+
+  const d = new Date();
+  const opts = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
+  document.getElementById('date-label').textContent = d.toLocaleDateString('en-US', opts);
+
+  renderSections(getDailyTopics(0));
+</script>
+</body>
+</html>
